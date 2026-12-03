@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-01
+
 ### Added
 
 - Support for Python 3.14 with pandas 2.
@@ -18,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Pinned the Linux test and release jobs to Ubuntu 24.04 so they can still install Python 3.9.
 - `Column.values` now assigns through the backing DataFrame so `convert_units()` reliably updates table values on pandas 2, including when Copy-on-Write is enabled.
 - `ParseFixer` now uses `np.nan` instead of the removed `np.NaN` alias for NumPy 2 compatibility.
 
