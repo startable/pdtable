@@ -102,6 +102,8 @@ class ColumnMetadata:
     unit: str
     display_unit: Optional[str] = None
     display_format: Optional[ColumnFormat] = None
+    # Unit before the first successful conversion, independent of display preferences.
+    origin_unit: Optional[str] = None
 
     def check_dtype(
         self, dtype: numpy.dtype, col_name: str, context: Optional[str] = None
@@ -129,6 +131,7 @@ class ColumnMetadata:
 
     def update_from(self, b: "ColumnMetadata"):
         self.unit = b.unit
+        self.origin_unit = b.origin_unit
         if not self.display_unit:
             self.display_unit = b.display_unit
         if not self.display_format and b.display_format:
