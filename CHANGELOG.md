@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- [#52](https://github.com/startable/pdtable/issues/52) Use `table.convert_units(to="origin", converter=converter)` to restore the units held before the first conversion. Use `to={"diameter": "__origin__"}` to restore a single column.
+
 ## [1.1.0] - 2026-12-01
 
 ### Added

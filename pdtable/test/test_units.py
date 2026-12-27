@@ -130,6 +130,42 @@ def test_convert_units__to_base_units(table_cells, cuc):
     assert t["measurement_date"].unit == "datetime"
 
 
+def test_convert_units__restore_origin_after_multiple_conversions(table_cells, cuc):
+    original = make_table(table_cells)
+    base = original.convert_units(to="base", converter=cuc)
+    intermediate = base.convert_units(to={"diameter": "cm"}, converter=cuc)
+
+    restored = intermediate.convert_units(to="origin", converter=cuc)
+
+    assert restored.units == original.units
+    pd.testing.assert_frame_equal(pd.DataFrame(restored.df), pd.DataFrame(original.df))
+    assert intermediate["diameter"].unit == "cm"
+    np.testing.assert_array_equal(intermediate["diameter"].values, [4200, 100])
+
+
+def test_convert_units__restore_selected_column(table_cells, cuc):
+    original = make_table(table_cells)
+    original.column_metadata["diameter"].display_unit = "cm"
+    converted = original.convert_units(to={"diameter": "m", "mean_temp": "K"}, converter=cuc)
+
+    restored = converted.convert_units(to={"diameter": "__origin__"}, converter=cuc)
+
+    assert restored.units == ["mm", "K", "mm", "text", "datetime"]
+    np.testing.assert_array_equal(restored["diameter"].values, [42000, 1000])
+    assert restored.column_metadata["diameter"].display_unit == "cm"
+
+
+def test_convert_units__origin_without_conversion_is_a_noop(table_cells):
+    table = make_table(table_cells)
+
+    def unexpected_conversion(*args):
+        pytest.fail("An unchanged column should not require conversion")
+
+    result = table.convert_units(to="origin", converter=unexpected_conversion)
+    assert result.units == table.units
+    pd.testing.assert_frame_equal(pd.DataFrame(result.df), pd.DataFrame(table.df))
+
+
 def test_convert_units__list(table_cells, cuc):
     t = make_table(table_cells).convert_units(to=["m", "K", None, None, None], converter=cuc)
 

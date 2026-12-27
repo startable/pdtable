@@ -88,6 +88,8 @@ class Column:
             None
 
         """
+        if to == "__origin__":
+            to = self._meta.origin_unit
         if to is None:
             # By convention, no unit conversion.
             return
@@ -98,9 +100,6 @@ class Column:
             raise UnitConversionNotDefinedError(
                 f"Unit conversion is not defined for unit '{self.unit}' of column '{self.name}'"
             )
-        if to == "__origin__":
-            # Convert to origin unit
-            raise NotImplementedError  # TODO
         if to == "__base__":
             # Convert to base unit
             converted_values, to = converter(self.values, self.unit)
@@ -108,6 +107,8 @@ class Column:
             # Convert to specified unit
             converted_values, _ = converter(self.values, self.unit, to)
         self.values = converted_values
+        if self._meta.origin_unit is None:
+            self._meta.origin_unit = self.unit
         self.unit = to
 
     def to_numpy(self):
@@ -322,7 +323,7 @@ class Table:
         return False
 
     def convert_units(self, to: ColumnUnitDispatcher, converter: UnitConverter = None) -> "Table":
-        """Applies unit conversion to columns, modifying table in-place
+        """Apply unit conversion to columns of a copy of this table.
 
         Returns a new table with converted units. The desired new unit are specified by
         column.
@@ -339,8 +340,8 @@ class Table:
                 Specifies to what units to convert which columns. Can be:
                 - 'base': Converts all columns to their respective base units. Columns with
                   inconvertible unit indicators are skipped.
-                - 'origin': (not yet implemented!) Converts all columns to their respective origin
-                  units. Columns with inconvertible unit indicators are skipped.
+                - 'origin': Converts columns back to their units before the first conversion.
+                  Unconverted columns and inconvertible unit indicators are skipped.
                 - A dictionary of {column_name: target_unit}. Superfluous column names are ignored.
                 - A callable with one argument: column name. Must return the target unit, or None
                   if no unit conversion is to be done.
