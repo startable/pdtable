@@ -1,7 +1,10 @@
+import pickle
+
 import pytest
 
 from pdtable import TableBundle, Table, TableDataFrame
 from pdtable.io.parsers.blocks import parse_blocks
+from pdtable.store import BlockType
 
 cell_rows = [
     # fmt off
@@ -238,6 +241,33 @@ def test_TableBundle_all():
     assert len(lst) == 2
     for tab in lst:
         assert tab.name == "infs"
+
+
+@pytest.mark.parametrize("as_dataframe", [False, True])
+def test_TableBundle_pickle_round_trip(as_dataframe):
+    bundle = TableBundle(parse_blocks(cell_rows), as_dataframe=as_dataframe)
+
+    restored = pickle.loads(pickle.dumps(bundle))
+
+    assert len(restored) == 2
+    assert restored.foo is restored["foo"]
+    assert restored.foo is restored[0]
+    assert restored.infs is restored[1]
+
+
+def test_TableBundle_pickle_with_table_named_like_a_pickle_hook():
+    table = {"name": "__setstate__"}
+    bundle = TableBundle([(BlockType.TABLE, table)])
+
+    restored = pickle.loads(pickle.dumps(bundle))
+
+    assert restored["__setstate__"] == table
+
+
+def test_TableBundle_attribute_lookup_before_state_is_restored():
+    bundle = TableBundle.__new__(TableBundle)
+    with pytest.raises(AttributeError, match="foo"):
+        bundle.foo
 
 
 def test_TableBundle_attribute_error():
