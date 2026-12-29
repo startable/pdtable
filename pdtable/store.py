@@ -102,6 +102,10 @@ class TableBundle:
                 self._tables_in_order.append(table)
 
     def __getattr__(self, name: str) -> TableType:
+        # Unpickling probes special methods before the table index is restored.
+        is_special = name.startswith("__") and name.endswith("__")
+        if is_special or "_tables_named" not in self.__dict__:
+            raise AttributeError(name)
         try:
             return self.unique(name)
         except KeyError as e:
