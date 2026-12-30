@@ -54,23 +54,29 @@ class TableBundle:
     """
     Simple table store with no regard for destinations.
 
-    Upon creation from a block generator, ignores everything but Table blocks.
+    Accepts an iterable of Table objects or a block generator.
+    When reading blocks, ignores everything but Table blocks.
 
     Table blocks can be supplied as Table objects or any alternative data structure e.g. JsonData.
     If supplied as Table objects, the table blocks can be stored as TableDataFrame by setting
-    as_Table=False.
+    as_dataframe=True.
     """
 
-    def __init__(self, block_gen: BlockIterator, as_dataframe: bool = False):
+    def __init__(
+        self, block_gen: Union[BlockIterator, Iterable[Table]], as_dataframe: bool = False
+    ):
 
         # Dict of lists of tables; each list contains all tables that have a certain name
         self._tables_named = defaultdict(list)
         # List of tables indexed by the the order in which they are appear in the block generator
         self._tables_in_order = []
-        for block_type, block in block_gen:
-            if block_type != BlockType.TABLE:
-                continue
-            table = block
+        for item in block_gen:
+            if isinstance(item, Table):
+                table = item
+            else:
+                block_type, table = item
+                if block_type != BlockType.TABLE:
+                    continue
 
             # Extract table name
             # Could be e.g. JsonData or other alternative data structure
