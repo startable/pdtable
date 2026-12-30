@@ -91,6 +91,15 @@ We can pick the tables (and leave out blocks of other types) like this:
     tables = [b for bt, b in block_list if bt == BlockType.TABLE]
     assert len(tables) == 2
 
+You can pass this list or a generator of tables directly to a bundle:
+
+.. code:: python
+
+    from pdtable import TableBundle
+
+    bundle = TableBundle(tables)
+    assert bundle.places is tables[0]
+
 Filtered reading
 ----------------
 

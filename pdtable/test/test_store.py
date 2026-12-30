@@ -2,6 +2,7 @@ import pytest
 
 from pdtable import TableBundle, Table, TableDataFrame
 from pdtable.io.parsers.blocks import parse_blocks
+from pdtable.store import TableNameNotUniqueInBundleError
 
 cell_rows = [
     # fmt off
@@ -32,6 +33,26 @@ def test_bundle_from_csv():
     bundle = TableBundle(parse_blocks(cell_rows), as_dataframe=True)
 
     assert bundle.foo.column.values[0] == "bar"
+
+
+def test_bundle_from_tables():
+    foo, infs = TableBundle(parse_blocks(cell_rows))
+    bundle = TableBundle([infs, foo, infs])
+
+    assert len(bundle) == 3
+    assert bundle[0] is infs
+    assert bundle[1] is bundle.foo is foo
+    assert bundle[2] is infs
+    with pytest.raises(TableNameNotUniqueInBundleError):
+        bundle.unique("infs")
+
+
+def test_bundle_from_table_iterator_as_dataframe():
+    tables = TableBundle(parse_blocks(cell_rows))
+    bundle = TableBundle((t for t in tables if t.name == "foo"), as_dataframe=True)
+
+    assert len(bundle) == 1
+    assert bundle.foo is tables.foo.df
 
 
 def test_TableBundle_as_dataframe():
